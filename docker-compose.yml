@@ -1,0 +1,74 @@
+# WasteWise: PostgreSQL (gudang data + metadata Airflow), Airflow, dan dashboard Streamlit.
+#
+#   cp .env.example .env
+#   docker compose up -d --build               # Postgres + Airflow, UI di http://localhost:8080
+#   docker compose --profile dashboard up -d   # + Streamlit di http://localhost:8501 (setelah app/ ada)
+#   docker compose down                        # berhenti (data Postgres tetap di volume pgdata)
+
+x-wastewise-env: &wastewise-env
+  WASTEWISE_HOME: /opt/wastewise
+  WASTEWISE_DB_URL: postgresql+psycopg2://${POSTGRES_USER:-wastewise}:${POSTGRES_PASSWORD:-wastewise}@postgres:5432/${POSTGRES_DB:-wastewise}
+
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-wastewise}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-wastewise}
+      POSTGRES_DB: ${POSTGRES_DB:-wastewise}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./docker/postgres-init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-wastewise} -d ${POSTGRES_DB:-wastewise}"]
+      interval: 5s
+      retries: 10
+    restart: unless-stopped
+
+  airflow:
+    build:
+      context: .
+      dockerfile: docker/airflow.Dockerfile
+    image: wastewise-airflow:latest
+    command: standalone
+    user: "${AIRFLOW_UID:-50000}:0"
+    environment:
+      <<: *wastewise-env
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://${POSTGRES_USER:-wastewise}:${POSTGRES_PASSWORD:-wastewise}@postgres:5432/airflow
+      AIRFLOW__CORE__EXECUTOR: LocalExecutor
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__CORE__DAGS_FOLDER: /opt/wastewise/airflow/dags
+      AIRFLOW__CORE__PARALLELISM: "4"
+      AIRFLOW__DAG_PROCESSOR__REFRESH_INTERVAL: "30"
+      # Lokal saja: tanpa login. Hapus baris ini jika Airflow dibuka ke jaringan.
+      AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_ALL_ADMINS: "true"
+    ports:
+      - "8080:8080"
+    volumes:
+      - .:/opt/wastewise
+      - ./airflow/logs:/opt/airflow/logs
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+  dashboard:
+    image: wastewise-airflow:latest
+    profiles: ["dashboard"]
+    entrypoint: ["/opt/wastewise-venv/bin/streamlit"]
+    command: ["run", "app/Beranda.py", "--server.address=0.0.0.0", "--server.port=8501"]
+    working_dir: /opt/wastewise
+    environment:
+      <<: *wastewise-env
+    ports:
+      - "8501:8501"
+    volumes:
+      - .:/opt/wastewise:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  pgdata:

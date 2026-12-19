@@ -33,3 +33,4 @@ desktop.ini
 airflow/logs/
 airflow/*.db
 pgdata/
+airflow/simple_auth_manager_passwords.json*
