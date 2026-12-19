@@ -7,16 +7,29 @@ cd wastewise-indonesia
 python -m venv .venv
 .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-pytest -q                      # harus lulus; berarti data gold sama dengan yang diverifikasi
-streamlit run app/Beranda.py
+pytest -q tests                # harus lulus (19 tes); berarti data gold sama dengan yang diverifikasi
+streamlit run app/Beranda.py   # http://localhost:8501
 ```
-Versi Python: [ISI]. Data ada di `data/gold` (sudah di Git). Excel asli tidak dibutuhkan.
+Versi Python: 3.11. Data ada di `data/gold` (sudah di Git). Excel asli dan Docker tidak dibutuhkan untuk
+mengembangkan dashboard.
+
+Dua cara menjalankan, isi data sama persis:
+
+| Cara | Perintah | Dashboard membaca |
+|---|---|---|
+| Tanpa Docker (untuk mengembangkan) | `streamlit run app/Beranda.py` | `data/gold/*.parquet` (otomatis, karena Postgres tidak ada) |
+| Dengan Docker (untuk demo) | `docker compose up -d` lalu `docker compose --profile dashboard up -d` | PostgreSQL schema `gold` |
+
+Bila Docker sedang jalan dan dashboard dijalankan dengan `streamlit run` di laptop, data dibaca dari
+Postgres lewat `localhost:5433`. Sumber yang dipakai bisa dicek dengan `sumber_data()` (lihat bagian 3).
 
 ## 2. Aturan kerja
 - B hanya menyentuh `app/` (dan `requirements.txt` bila perlu). Jangan menjalankan skrip ETL atau analisis,
   jangan mengubah `data/gold`, dan jangan mengubah nama kolom gold. Butuh kolom atau tabel baru: minta ke A.
 - Sebelum push: `git pull --rebase origin main`. Commit kecil dengan awalan `app:`.
-- Dashboard hanya membaca `data/gold`. Hitung berat sudah dilakukan di skrip, jadi cukup filter dan agregasi ringan.
+- Dashboard hanya membaca tabel gold lewat `gold("nama_tabel")`. Hitung berat sudah dilakukan di skrip, jadi cukup
+  filter dan agregasi ringan. Jangan membaca file atau Postgres langsung dari halaman.
+- Jangan mengubah `app/data_access.py` tanpa bicara dengan A (dipakai juga oleh Docker).
 
 ## 3. Struktur dan akses data
 ```
@@ -26,24 +39,25 @@ app/
   components/
   pages/  1_Peringkat.py  2_Rapor_Kota_Saya.py  3_Kualitas_Data.py  4_Tren.py  5_Tipologi.py  6_Skenario.py
 ```
+`app/data_access.py` sudah tersedia di repo. Semua halaman cukup memakai dua fungsi ini:
 ```python
-# app/data_access.py
-from pathlib import Path
+from data_access import gold, sumber_data
 
-import pandas as pd
-import streamlit as st
-
-GOLD = Path(__file__).resolve().parents[1] / "data" / "gold"
-
-
-@st.cache_data
-def gold(name: str) -> pd.DataFrame:
-    """Baca satu tabel gold (Parquet menjaga tipe data)."""
-    return pd.read_parquet(GOLD / f"{name}.parquet")
+df = gold("profil_kabkota_terbaru")       # DataFrame satu tabel gold
+st.caption(f"Sumber: SIPSN KLHK. Data dibaca dari {sumber_data()}.")
 ```
+- `gold(name)`: membaca PostgreSQL schema `gold` bila tersedia, otomatis memakai `data/gold/{name}.parquet`
+  bila tidak. Hasil di-cache 10 menit.
+- `sumber_data()`: teks "PostgreSQL" atau "file Parquet (data/gold)", untuk footer.
+- Alamat Postgres diatur lewat env `WASTEWISE_DB_URL` (sudah diisi otomatis di Docker); default
+  `localhost:5433`.
+
 Format angka Indonesia di Plotly: `fig.update_layout(separators=",.")` (koma desimal, titik ribuan).
 
 ## 4. Halaman, tabel, dan kolom utama
+Arti, satuan, dan catatan wajib setiap kolom ada di **`docs/kamus_data.md`** (24 tabel). Kolom dengan
+status `perlu dicek` (kolom TPA dan luas RTH) jangan ditampilkan dengan satuan sebelum dikonfirmasi A.
+
 | Halaman | Tabel gold | Kolom utama |
 |---|---|---|
 | Beranda | `agg_nasional_tahun`, `cakupan_data` | `tahun`, `n_daerah_melapor`, `timbulan_juta_ton` |

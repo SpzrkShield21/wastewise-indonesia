@@ -16,7 +16,7 @@ from sqlalchemy import create_engine, text
 GOLD = Path(__file__).resolve().parents[1] / "data" / "gold"
 SCHEMA = "gold"
 DB_URL = os.environ.get(
-    "WASTEWISE_DB_URL", "postgresql+psycopg2://wastewise:wastewise@localhost:5432/wastewise")
+    "WASTEWISE_DB_URL", "postgresql+psycopg2://wastewise:wastewise@localhost:5433/wastewise")
 
 
 @st.cache_resource
