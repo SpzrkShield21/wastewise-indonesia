@@ -1,0 +1,169 @@
+tabel,kolom,arti,satuan,sumber,status,catatan_tampil
+*,id_kabkota,"Kode wilayah buatan tim (provinsi__kabkota, huruf kecil tanpa spasi), hasil pembakuan nama lewat config/mapping_wilayah.csv. Kunci penghubung antartabel.",kode,clean.py,final,
+*,provinsi,Nama provinsi yang sudah dibakukan.,teks,clean.py (mapping_wilayah),final,
+*,kabkota,Nama kabupaten/kota yang sudah dibakukan.,teks,clean.py (mapping_wilayah),final,
+*,tahun,"Tahun data, diambil dari folder file Excel SIPSN (2020-2024).",tahun,load.py,final,
+*,rezim_definisi,"Kelompok definisi data: 2020-2022 atau 2023-2024. Struktur data SIPSN berubah di 2023, jadi angka lintas kelompok tidak dibandingkan sebagai naik/turun kinerja.",kategori,clean.py,final,"Wajib: garis penanda 2023, 'perubahan struktur data, bukan perbandingan kinerja'."
+*,periode,Kolom asli SIPSN; selalu bernilai 2 dan belum dapat ditafsirkan.,-,SIPSN,perlu dicek,Jangan ditampilkan.
+*,persen_di_luar_rentang,"True bila ada kolom persen di baris ini yang < 0 atau > 100. Nilai asli tidak diubah, hanya diberi bendera.",boolean,clean.py,final,"Tampilkan sebagai 'perlu dilihat', bukan 'salah'."
+*,n_daerah,Jumlah kab/kota yang masuk perhitungan baris ini.,daerah,turunan,final,
+*,timbulan_juta_ton,Total timbulan sampah setahun dari daerah yang dihitung.,juta ton/tahun,turunan (jumlah jml_timbulan_tahun),final,
+*,kelola_berbobot_pct,"Persen sampah terkelola, dirata-rata dengan bobot timbulan (daerah penghasil sampah besar lebih berpengaruh). Menggambarkan porsi sampah yang terkelola.",%,turunan (rata-rata berbobot persen_kelola),final,Tampilkan berdampingan dengan versi median.
+*,kelola_median_pct,"Median persen terkelola antardaerah. Menggambarkan kondisi daerah 'tengah', tidak didominasi kota besar.",%,turunan (median persen_kelola),final,
+*,recycling_berbobot_pct,Recycling rate dirata-rata dengan bobot timbulan.,%,turunan (rata-rata berbobot persen_recycling_rate),final,
+*,recycling_median_pct,Median recycling rate antardaerah.,%,turunan (median persen_recycling_rate),final,
+*,dalam_panel_tetap,True bila daerah ada di data Capaian kelima tahun 2020-2024 (133 daerah). Dipakai untuk tren yang sebanding.,boolean,turunan,final,
+*,n_tahun_ada,Jumlah tahun (0-5) daerah ini ada di data Capaian.,tahun,turunan,final,
+*,jml_timbulan_harian,Timbulan sampah per hari.,ton/hari,SIPSN,final,Nilai timbulan dapat berupa estimasi daerah.
+*,jml_timbulan_tahun,"Timbulan sampah per tahun (= harian x 365, terverifikasi di data).",ton/tahun,SIPSN,final,Nilai timbulan dapat berupa estimasi daerah.
+*,persen_kelola,Persen sampah terkelola dari timbulan tahunan; sama dengan persen pengurangan + persen penanganan (terverifikasi di data).,%,SIPSN,final,Nilai 0 (muncul sejak 2023): 'belum tentu nol nyata'.
+*,persen_recycling_rate,"Persen sampah yang didaur ulang atau dipakai sebagai bahan baku, terhadap timbulan tahunan: (jml_daur_ulang + jml_bahan_baku) / jml_timbulan_tahun.",%,SIPSN,final,
+*,tpa_nol,"True bila tahun 2023-2024 dan kedua kolom TPA bernilai 0. Nol dipertahankan, tetapi belum tentu nol nyata.",boolean,clean.py,final,Tampilkan catatan 'belum tentu nol nyata'.
+*,Sisa Makanan,Persen jenis sampah Sisa Makanan terhadap total komposisi sampah daerah.,%,SIPSN (Komposisi),final,
+*,Kayu Ranting,Persen jenis sampah Kayu Ranting terhadap total komposisi sampah daerah.,%,SIPSN (Komposisi),final,
+*,Kertas/Karton,Persen jenis sampah Kertas/Karton terhadap total komposisi sampah daerah.,%,SIPSN (Komposisi),final,
+*,Plastik,Persen jenis sampah Plastik terhadap total komposisi sampah daerah.,%,SIPSN (Komposisi),final,
+*,Logam,Persen jenis sampah Logam terhadap total komposisi sampah daerah.,%,SIPSN (Komposisi),final,
+*,Kain,Persen jenis sampah Kain terhadap total komposisi sampah daerah.,%,SIPSN (Komposisi),final,
+*,Karet/Kulit,Persen jenis sampah Karet/Kulit terhadap total komposisi sampah daerah.,%,SIPSN (Komposisi),final,
+*,Kaca,Persen jenis sampah Kaca terhadap total komposisi sampah daerah.,%,SIPSN (Komposisi),final,
+*,Lainnya,Persen jenis sampah Lainnya terhadap total komposisi sampah daerah.,%,SIPSN (Komposisi),final,
+*,klaster,Nomor kelompok hasil klaster tahun 2024 (1 = kelompok terbesar). Kosong = belum dikelompokkan.,kategori,cluster.py,final,Label 'pengelompokan deskriptif'; 194 daerah 'belum dikelompokkan'.
+*,nama_klaster,"Nama deskriptif kelompok, ditulis tim setelah melihat profil (config/nama_klaster.csv).",teks,config/nama_klaster.csv,final,
+*,untuk_rekomendasi,"True hanya bila silhouette > 0,25 DAN klaster stabil. Saat ini False: klaster tidak dipakai sebagai dasar saran tindakan.",boolean,cluster.py (aturan beku),final,Saran tindakan tidak boleh bersumber dari klaster.
+*,kategori_silhouette,Kategori kekuatan struktur klaster (Kaufman-Rousseeuw): tidak ada struktur berarti / lemah / wajar / kuat.,kategori,cluster.py,final,
+dim_wilayah,id_district,Kode district asli dari SIPSN (nilai tahun terakhir yang muncul).,kode,SIPSN,perlu dicek,
+fact_capaian,jml_pengurangan_tahun,"Sampah yang dikurangi per tahun (pembatasan timbulan, pemanfaatan kembali, daur ulang).",ton/tahun,SIPSN; definisi mengikuti Jakstranas (Perpres 97/2017),perlu dicek,
+fact_capaian,persen_pengurangan,Persen pengurangan terhadap timbulan tahunan (terverifikasi = jml_pengurangan_tahun / jml_timbulan_tahun x 100).,%,SIPSN,final,
+fact_capaian,jml_penanganan_tahun,"Sampah yang ditangani per tahun (pemilahan, pengumpulan, pengangkutan, pengolahan, pemrosesan akhir).",ton/tahun,SIPSN; definisi mengikuti Jakstranas (Perpres 97/2017),perlu dicek,
+fact_capaian,persen_penanganan,Persen penanganan terhadap timbulan tahunan.,%,SIPSN,final,
+fact_capaian,jml_kelola,"Sampah terkelola per tahun (= pengurangan + penanganan, terverifikasi di data).",ton/tahun,SIPSN,final,
+fact_capaian,jml_daur_ulang,Sampah yang didaur ulang per tahun.,ton/tahun,SIPSN,perlu dicek,
+fact_capaian,jml_bahan_baku,Sampah yang dimanfaatkan sebagai bahan baku per tahun. Banyak kosong di 2020-2022 (45-50%).,ton/tahun,SIPSN,perlu dicek,
+fact_capaian,jml_sampah_tpa_sanitary_control,Sampah yang masuk TPA dengan sistem sanitary/controlled landfill. Kosong untuk 2020-2022 (sengaja dikosongkan di clean).,ton/tahun (dugaan),SIPSN,perlu dicek,"2020-2022 'tidak tersedia', bukan nol. Satuan belum pasti: total TPA median ~2,9x jml_penanganan_tahun."
+fact_capaian,jml_sampah_tpa_open_dumping,Sampah yang masuk TPA open dumping (ditimbun terbuka). Kosong untuk 2020-2022 (sengaja dikosongkan di clean).,ton/tahun (dugaan),SIPSN,perlu dicek,"2020-2022 'tidak tersedia', bukan nol. Satuan belum pasti (lihat kolom sanitary)."
+fact_komposisi,jumlah_baris,Jumlah persen 9 jenis sampah di baris ini. Di gold hanya baris 95-105 yang disimpan.,%,clean.py,final,
+fact_komposisi,jumlah_valid,True bila jumlah 9 jenis berada di rentang 95-105. Di fact_komposisi selalu True (baris tidak valid tidak dimuat).,boolean,clean.py,final,
+fact_rth,luas_wa_kab_kota,Luas wilayah administrasi kabupaten/kota.,km² (dugaan dari besaran: median 1.485),SIPSN (RTH),perlu dicek,
+fact_rth,luas_wa_ibukota_kab,Luas wilayah ibu kota kabupaten. Sekitar 21-24% kosong.,km² (dugaan),SIPSN (RTH),perlu dicek,
+fact_rth,luas_rth,Luas Ruang Terbuka Hijau.,km² (dugaan),SIPSN (RTH),perlu dicek,
+fact_rth,persen_luas_rth,Persen luas RTH terhadap luas wilayah kab/kota (terverifikasi = luas_rth / luas_wa_kab_kota x 100).,%,SIPSN (RTH),final,Ada nilai > 100: tampilkan 'perlu dilihat'.
+fact_rth,rth_valid,True bila persen_luas_rth <= 100 dan luas_rth <= luas wilayah kab/kota.,boolean,clean.py,final,
+agg_nasional_tahun,n_daerah_melapor,Jumlah kab/kota yang ada di data Capaian tahun itu.,daerah,gold.py,final,Total nasional antartahun tidak dibandingkan langsung karena jumlah daerah berubah.
+agg_nasional_tahun,dalam_panel_tetap,Jumlah daerah panel tetap (ada di kelima tahun) pada tahun itu; selalu 133.,daerah,gold.py,final,
+agg_panel_sensitivitas,panel,"Jenis panel: 'tetap' (ada di 5 tahun, 133 daerah) atau 'longgar' (ada di minimal 4 dari 5 tahun).",kategori,trend.py,final,
+agg_provinsi_tahun,n_melapor,Jumlah kab/kota di provinsi itu yang ada di data Capaian tahun itu.,daerah,ranking.py,final,Wajib disebut di grafik.
+agg_provinsi_tahun,timbulan_ton,Total timbulan sampah tahunan provinsi (hanya daerah yang ada di data).,ton/tahun,ranking.py,final,
+agg_provinsi_tahun,kelola_median_ci_bawah,Batas bawah interval kepercayaan 95% median persen terkelola (bootstrap 1.000 kali). Kosong bila daerah < 2.,%,ranking.py,final,
+agg_provinsi_tahun,kelola_median_ci_atas,Batas atas interval kepercayaan 95% median persen terkelola (bootstrap 1.000 kali). Kosong bila daerah < 2.,%,ranking.py,final,
+agg_provinsi_tahun,lolos_ambang,True bila provinsi punya minimal 5 daerah melapor tahun itu.,boolean,ranking.py,final,False tetap tampil dengan label 'data terbatas'.
+agg_provinsi_tahun,label_data,"'peringkat_utama' bila lolos ambang, 'data_terbatas' bila tidak.",kategori,ranking.py,final,
+agg_provinsi_tahun,peringkat_kelola_berbobot,Peringkat provinsi per tahun menurut kelola_berbobot_pct (1 = tertinggi). Hanya provinsi lolos ambang; nilai seri memakai peringkat terkecil.,peringkat,ranking.py,final,Jangan bandingkan peringkat lintas 2022 ke 2023.
+agg_provinsi_tahun,peringkat_kelola_median,Peringkat provinsi per tahun menurut kelola_median_pct (1 = tertinggi). Hanya provinsi lolos ambang.,peringkat,ranking.py,final,Jangan bandingkan peringkat lintas 2022 ke 2023.
+anomali_data,tabel,"Tabel asal catatan: capaian, komposisi, rth, atau sumber.",kategori,quality.py,final,
+anomali_data,kolom,Kolom yang ditandai.,teks,quality.py,final,
+anomali_data,aturan,"Jenis pemeriksaan: persen_di_luar_0_100, tpa_nol, persen_kelola_nol, rth_tidak_valid, komposisi_jumlah_di_luar_rentang, lonjakan_timbulan, sentinel_99999_99.",kategori,quality.py,final,"Bendera = 'perlu dilihat', bukan 'salah'."
+anomali_data,nilai,"Nilai yang ditandai; artinya bergantung pada aturan (persen, rasio lonjakan, jumlah komposisi, atau 99999,99). Kosong untuk tpa_nol.",bergantung aturan,quality.py,final,
+anomali_data,keterangan,Penjelasan singkat bahasa awam untuk catatan ini.,teks,quality.py,final,
+cakupan_data,n_wilayah_dim,Jumlah kab/kota provinsi itu yang pernah muncul di data 2020-2024 (penyebut cakupan).,daerah,quality.py,final,
+cakupan_data,n_capaian,Jumlah kab/kota yang ada di data Capaian tahun itu.,daerah,quality.py,final,
+cakupan_data,n_komposisi_terisi,Jumlah kab/kota yang punya minimal satu nilai Komposisi.,daerah,quality.py,final,
+cakupan_data,n_komposisi_valid,Jumlah kab/kota dengan Komposisi valid (jumlah 9 jenis 95-105).,daerah,quality.py,final,
+cakupan_data,n_rth_valid,Jumlah kab/kota dengan data RTH valid.,daerah,quality.py,final,
+cakupan_data,n_sumber_terisi,Jumlah kab/kota yang punya minimal satu nilai Sumber Sampah.,daerah,quality.py,final,
+cakupan_data,pct_capaian_dari_dim,n_capaian / n_wilayah_dim x 100.,%,quality.py,final,
+cakupan_data,pct_komposisi_valid_dari_dim,n_komposisi_valid / n_wilayah_dim x 100.,%,quality.py,final,
+cakupan_data,n_catatan_anomali,Jumlah catatan di anomali_data untuk provinsi dan tahun itu.,catatan,quality.py,final,
+cluster_evaluasi,k,Jumlah klaster yang dicoba (3-6).,klaster,cluster.py,final,
+cluster_evaluasi,silhouette,"Rata-rata silhouette (-1 s.d. 1): makin tinggi, kelompok makin terpisah jelas.",skor,cluster.py,final,
+cluster_evaluasi,inertia,Jumlah kuadrat jarak titik ke pusat klasternya (K-Means).,skor,cluster.py,final,
+cluster_evaluasi,calinski_harabasz,Indeks Calinski-Harabasz: makin tinggi makin baik.,skor,cluster.py,final,
+cluster_evaluasi,davies_bouldin,Indeks Davies-Bouldin: makin rendah makin baik.,skor,cluster.py,final,
+cluster_evaluasi,ukuran_min_pct,Ukuran klaster terkecil sebagai persen dari semua daerah (syarat >= 5%).,%,cluster.py,final,
+cluster_evaluasi,selisih_pusat_min_sd,"Selisih terbesar antarpusat klaster untuk pasangan klaster yang paling mirip, dalam satuan SD (syarat >= 0,5).",SD,cluster.py,final,
+cluster_evaluasi,ari_boot_median,"Median Adjusted Rand Index antara klaster utama dan klaster dari 200 sampel bootstrap 80% (syarat >= 0,70).",skor 0-1,cluster.py,final,
+cluster_evaluasi,ari_boot_p5,Persentil 5 ARI bootstrap.,skor 0-1,cluster.py,final,
+cluster_evaluasi,ari_seed_min,ARI terendah terhadap 20 seed acak lain.,skor 0-1,cluster.py,final,
+cluster_evaluasi,ari_kmeans_ward,"ARI antara K-Means dan klaster hierarki Ward (syarat >= 0,50).",skor 0-1,cluster.py,final,
+cluster_evaluasi,terpilih,True untuk k yang dipilih menurut aturan beku.,boolean,cluster.py,final,
+cluster_hasil,k_terpilih,Jumlah klaster yang dipilih.,klaster,cluster.py,final,
+cluster_hasil,status_stabilitas,'stabil' atau 'tidak_stabil' menurut aturan ARI dan ukuran klaster.,kategori,cluster.py,final,
+cluster_hasil,keterangan,Teks penggunaan: 'boleh dipakai sebagai gambaran' atau 'pengelompokan deskriptif; tidak dipakai untuk rekomendasi'.,teks,cluster.py,final,
+cluster_hasil,jarak_ke_pusat,Jarak daerah ke pusat klasternya di ruang fitur terstandar (kecil = khas kelompoknya).,SD,cluster.py,final,
+cluster_hasil,silhouette_titik,Silhouette per daerah (-1 s.d. 1); negatif = lebih mirip kelompok lain.,skor,cluster.py,final,
+cluster_hasil,pca_1,"Koordinat sumbu 1 hasil PCA, hanya untuk gambar sebaran.",-,cluster.py,final,Hanya untuk visual; jangan ditafsirkan sebagai indikator.
+cluster_hasil,pca_2,"Koordinat sumbu 2 hasil PCA, hanya untuk gambar sebaran.",-,cluster.py,final,Hanya untuk visual.
+cluster_profil,*_median,"Median fitur (nama sebelum _median) di dalam klaster. porsi_tpa_sanitary = TPA sanitary / (sanitary + open dumping), skala 0-1; jenis sampah dalam %.",sesuai fitur,cluster.py,final,
+cluster_profil,*_rata2,Rata-rata fitur (nama sebelum _rata2) di dalam klaster.,sesuai fitur,cluster.py,final,
+cluster_profil,pct_daerah,Persen daerah yang masuk klaster ini (dari 281).,%,cluster.py,final,
+cluster_sensitivitas,variasi,"Variasi yang diuji: RobustScaler, pengganti nol 0,1/1,0, rentang komposisi 99-101, tanpa outlier.",kategori,cluster.py,final,
+cluster_sensitivitas,silhouette,Silhouette hasil variasi (bandingkan dengan klaster utama).,skor,cluster.py,final,
+cluster_sensitivitas,n_bersama_dgn_utama,Jumlah daerah yang juga ada di klaster utama (dasar perbandingan ARI).,daerah,cluster.py,final,
+cluster_sensitivitas,ari_vs_utama,"ARI antara hasil variasi dan klaster utama: makin dekat 1, makin mirip.",skor 0-1,cluster.py,final,
+indeks_timbulan_panel,indeks_total,Total timbulan panel tetap dibanding 2020 (2020 = 100).,indeks,trend.py,final,Tetap pakai penanda 2023.
+indeks_timbulan_panel,indeks_median_daerah,Median indeks timbulan per daerah (tiap daerah: 2020 = 100).,indeks,trend.py,final,
+ketimpangan_tahun,metrik,"Kolom yang diukur ketimpangannya: jml_timbulan_harian, persen_kelola, atau persen_recycling_rate.",kategori,ranking.py,final,
+ketimpangan_tahun,rata_rata,Rata-rata antardaerah.,sesuai metrik,ranking.py,final,
+ketimpangan_tahun,median,Median antardaerah.,sesuai metrik,ranking.py,final,
+ketimpangan_tahun,p10,Persentil 10: 10% daerah berada di bawah nilai ini.,sesuai metrik,ranking.py,final,
+ketimpangan_tahun,p90,Persentil 90: 10% daerah berada di atas nilai ini.,sesuai metrik,ranking.py,final,
+ketimpangan_tahun,cv,"Koefisien variasi = simpangan baku / rata-rata. Makin besar, makin timpang.",rasio,ranking.py,final,
+ketimpangan_tahun,p90_p10,Rasio P90 / P10. Kosong bila P10 <= 0.,rasio,ranking.py,final,
+ketimpangan_tahun,p90_minus_p10,Selisih P90 - P10.,sesuai metrik,ranking.py,final,
+panel_kabkota,dalam_panel_longgar,True bila daerah ada di minimal 4 dari 5 tahun. Tabel ini hanya berisi daerah panel longgar.,boolean,trend.py,final,
+ranking_kabkota_tahun,peringkat_persen_kelola,Peringkat nasional menurut persen terkelola pada tahun itu (1 = tertinggi; nilai seri memakai peringkat terkecil).,peringkat,ranking.py,final,Sebutkan n_nasional; jangan bandingkan lintas 2022 ke 2023.
+ranking_kabkota_tahun,persentil_persen_kelola,Posisi relatif nasional (0-100); tinggi = lebih baik dari kebanyakan daerah.,persentil,ranking.py,final,
+ranking_kabkota_tahun,peringkat_prov_persen_kelola,Peringkat dalam provinsi menurut persen terkelola (1 = tertinggi).,peringkat,ranking.py,final,Sebutkan n_provinsi.
+ranking_kabkota_tahun,peringkat_persen_recycling_rate,Peringkat nasional menurut recycling rate (1 = tertinggi).,peringkat,ranking.py,final,
+ranking_kabkota_tahun,persentil_persen_recycling_rate,Posisi relatif nasional recycling rate (0-100); tinggi = lebih baik.,persentil,ranking.py,final,
+ranking_kabkota_tahun,n_nasional,Jumlah daerah yang diperingkat secara nasional pada tahun itu.,daerah,ranking.py,final,
+ranking_kabkota_tahun,n_provinsi,Jumlah daerah yang diperingkat di provinsinya pada tahun itu.,daerah,ranking.py,final,
+profil_kabkota_terbaru,peringkat_persen_kelola,Peringkat nasional menurut persen terkelola pada tahun itu (1 = tertinggi; nilai seri memakai peringkat terkecil).,peringkat,ranking.py,final,Sebutkan n_nasional; jangan bandingkan lintas 2022 ke 2023.
+profil_kabkota_terbaru,persentil_persen_kelola,Posisi relatif nasional (0-100); tinggi = lebih baik dari kebanyakan daerah.,persentil,ranking.py,final,
+profil_kabkota_terbaru,peringkat_prov_persen_kelola,Peringkat dalam provinsi menurut persen terkelola (1 = tertinggi).,peringkat,ranking.py,final,Sebutkan n_provinsi.
+profil_kabkota_terbaru,peringkat_persen_recycling_rate,Peringkat nasional menurut recycling rate (1 = tertinggi).,peringkat,ranking.py,final,
+profil_kabkota_terbaru,persentil_persen_recycling_rate,Posisi relatif nasional recycling rate (0-100); tinggi = lebih baik.,persentil,ranking.py,final,
+profil_kabkota_terbaru,n_nasional,Jumlah daerah yang diperingkat secara nasional pada tahun itu.,daerah,ranking.py,final,
+profil_kabkota_terbaru,n_provinsi,Jumlah daerah yang diperingkat di provinsinya pada tahun itu.,daerah,ranking.py,final,
+ranking_kabkota_tahun,peringkat_prov_persen_recycling_rate,Peringkat dalam provinsi menurut recycling rate (1 = tertinggi).,peringkat,ranking.py,final,
+profil_kabkota_terbaru,tahun_terbaru,Tahun data Capaian terbaru yang dimiliki daerah ini. Kosong = tidak ada data Capaian sama sekali.,tahun,profil.py,final,Tampilkan 'data terakhir: tahun X'.
+profil_kabkota_terbaru,prov_n_melapor,Jumlah daerah melapor di provinsinya pada tahun_terbaru.,daerah,profil.py,final,
+profil_kabkota_terbaru,prov_kelola_berbobot_pct,"Persen terkelola provinsi (berbobot timbulan) pada tahun_terbaru, sebagai pembanding.",%,profil.py,final,
+profil_kabkota_terbaru,prov_kelola_median_pct,Median persen terkelola provinsi pada tahun_terbaru.,%,profil.py,final,
+profil_kabkota_terbaru,prov_label_data,'peringkat_utama' atau 'data_terbatas' untuk provinsinya pada tahun_terbaru.,kategori,profil.py,final,
+profil_kabkota_terbaru,tahun_komposisi_valid,Tahun Komposisi valid terbaru. Kosong = komposisi tidak tersedia.,tahun,profil.py,final,Kosong: 'komposisi tidak tersedia'. Bisa berbeda dari tahun_terbaru.
+profil_kabkota_terbaru,komposisi_jumlah,Jumlah persen 9 jenis pada tahun_komposisi_valid (95-105).,%,profil.py,final,
+profil_kabkota_terbaru,jenis_dominan,Jenis sampah dengan persen terbesar pada tahun_komposisi_valid.,kategori,profil.py,final,"Dasar saran tindakan (ditulis umum, tanpa klaim hasil)."
+profil_kabkota_terbaru,jenis_dominan_pct,Persen jenis dominan.,%,profil.py,final,
+profil_kabkota_terbaru,n_tahun_komposisi_valid,Jumlah tahun (0-5) daerah punya Komposisi valid.,tahun,profil.py,final,
+profil_kabkota_terbaru,tahun_tidak_ada_di_data,"Daftar tahun daerah tidak ada di data Capaian, dipisah titik koma (mis. '2020;2021'). Kosong = ada di semua tahun.",teks,profil.py,final,"Tampilkan 'tidak ada di data SIPSN', bukan nol."
+profil_kabkota_terbaru,tahun_klaster,Tahun data yang dipakai klaster (2024). Kosong = belum dikelompokkan.,tahun,profil.py,final,
+profil_kabkota_terbaru,status_rapor,"'lengkap', 'capaian_tanpa_komposisi_valid', atau 'tidak_ada_data_capaian'.",kategori,profil.py,final,Wajib tampil di Rapor Kota.
+skenario_potensi,porsi_kompos_pct,"ASUMSI porsi sisa makanan yang dikompos: 10, 30, atau 50%.",%,scenario.py,final,"'perkiraan pada asumsi tertentu, bukan target dan bukan ramalan'."
+skenario_potensi,sisa_makanan_ton,Perkiraan sisa makanan = timbulan x persen sisa makanan.,ton/tahun,scenario.py,final,
+skenario_potensi,potensi_ton,Potensi pengurangan = sisa makanan x porsi dikompos (asumsi).,ton/tahun,scenario.py,final,Jangan dijumlahkan dengan jml_pengurangan_tahun.
+skenario_provinsi,porsi_kompos_pct,"ASUMSI porsi sisa makanan yang dikompos: 10, 30, atau 50%.",%,scenario.py,final,"'perkiraan pada asumsi tertentu, bukan target dan bukan ramalan'."
+skenario_provinsi,sisa_makanan_ton,Perkiraan sisa makanan = timbulan x persen sisa makanan.,ton/tahun,scenario.py,final,
+skenario_provinsi,potensi_ton,Potensi pengurangan = sisa makanan x porsi dikompos (asumsi).,ton/tahun,scenario.py,final,Jangan dijumlahkan dengan jml_pengurangan_tahun.
+skenario_ringkasan,porsi_kompos_pct,"ASUMSI porsi sisa makanan yang dikompos: 10, 30, atau 50%.",%,scenario.py,final,"'perkiraan pada asumsi tertentu, bukan target dan bukan ramalan'."
+skenario_ringkasan,sisa_makanan_ton,Perkiraan sisa makanan = timbulan x persen sisa makanan.,ton/tahun,scenario.py,final,
+skenario_ringkasan,potensi_ton,Potensi pengurangan = sisa makanan x porsi dikompos (asumsi).,ton/tahun,scenario.py,final,Jangan dijumlahkan dengan jml_pengurangan_tahun.
+skenario_potensi,timbulan_ton,Timbulan tahunan daerah pada 2024.,ton/tahun,scenario.py,final,
+skenario_potensi,sisa_makanan_pct,Persen sisa makanan pada Komposisi valid 2024.,%,scenario.py,final,
+skenario_potensi,asumsi,"Teks asumsi skenario, mis. 'porsi dikompos 30% (asumsi)'.",teks,scenario.py,final,
+skenario_provinsi,timbulan_tercakup_ton,Total timbulan 2024 dari daerah yang tercakup skenario.,ton/tahun,scenario.py,final,
+skenario_provinsi,potensi_pct_timbulan_tercakup,potensi_ton / timbulan_tercakup_ton x 100.,%,scenario.py,final,
+skenario_ringkasan,timbulan_tercakup_ton,Total timbulan 2024 dari daerah yang tercakup skenario.,ton/tahun,scenario.py,final,
+skenario_ringkasan,potensi_pct_timbulan_tercakup,potensi_ton / timbulan_tercakup_ton x 100.,%,scenario.py,final,
+skenario_ringkasan,n_daerah_capaian_2024,"Jumlah daerah di data Capaian 2024 (355), penyebut cakupan.",daerah,scenario.py,final,
+skenario_ringkasan,pct_daerah_tercakup,n_daerah / n_daerah_capaian_2024 x 100.,%,scenario.py,final,Sebutkan '290 dari 355 daerah'.
+skenario_ringkasan,catatan,"Kalimat wajib: 'perkiraan pada asumsi tertentu, bukan target dan bukan ramalan'.",teks,scenario.py,final,
+status_data_wilayah,capaian_ada,True bila daerah ada di data Capaian tahun itu.,boolean,quality.py,final,
+status_data_wilayah,komposisi_ada_baris,True bila daerah punya baris di file Komposisi (walau isinya kosong).,boolean,quality.py,final,
+status_data_wilayah,komposisi_terisi,True bila minimal satu dari 9 jenis terisi.,boolean,quality.py,final,
+status_data_wilayah,komposisi_valid,"True bila Komposisi valid (jumlah 95-105, ada di fact_komposisi).",boolean,quality.py,final,
+status_data_wilayah,rth_ada,True bila daerah ada di data RTH tahun itu.,boolean,quality.py,final,
+status_data_wilayah,rth_valid,True bila data RTH lolos aturan rth_valid.,boolean,quality.py,final,
+status_data_wilayah,sumber_terisi,True bila minimal satu kolom Sumber Sampah terisi.,boolean,quality.py,final,
+status_data_wilayah,status_lapor,'ada_di_data' atau 'tidak_ada_di_data' (Capaian).,kategori,quality.py,final,Tidak bisa dibedakan 'belum melapor' dari 'tidak dipublikasikan'; tulis 'tidak ada di data SIPSN'.
+status_data_wilayah,status_komposisi,"'valid', 'terisi_tidak_valid', 'kosong', atau 'tidak_ada_baris'.",kategori,quality.py,final,
