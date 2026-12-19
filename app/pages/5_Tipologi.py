@@ -1,19 +1,19 @@
 import plotly.express as px
 import streamlit as st
 from data_access import gold
-from components import setup, cara_membaca, footer, gaya, num
+from components import peringatan, PALET, setup, cara_membaca, footer, gaya, num
 
 setup("Tipologi", "🧩")
 ch, cp, ce, dw = gold("cluster_hasil"), gold("cluster_profil"), gold("cluster_evaluasi"), gold("dim_wilayah")
 
 n_k, n_all = ch.id_kabkota.nunique(), dw.id_kabkota.nunique()
-st.warning(f"**Pengelompokan deskriptif.** Dikelompokkan: {num(n_k, 0)} daerah. "
+peringatan(f"**Pengelompokan deskriptif.** Dikelompokkan: {num(n_k, 0)} daerah. "
            f"Belum dikelompokkan: {num(n_all - n_k, 0)} dari {num(n_all, 0)} daerah (datanya belum cukup).")
 
 nama = ch.drop_duplicates("klaster").set_index("klaster").nama_klaster
 st.subheader("Peta kelompok daerah")
 d = ch.assign(Kelompok=ch.nama_klaster)
-fig = px.scatter(d, x="pca_1", y="pca_2", color="Kelompok", hover_name="kabkota",
+fig = px.scatter(d, x="pca_1", y="pca_2", color="Kelompok", color_discrete_sequence=PALET, hover_name="kabkota",
                  hover_data={"provinsi": True, "pca_1": False, "pca_2": False, "Kelompok": False})
 fig.update_xaxes(title="Komponen utama 1"); fig.update_yaxes(title="Komponen utama 2")
 st.plotly_chart(gaya(fig, 480), use_container_width=True)

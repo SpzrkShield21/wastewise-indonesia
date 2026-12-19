@@ -2,7 +2,7 @@ import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 from data_access import gold
-from components import setup, cara_membaca, footer, gaya, num, persen, TIDAK_ADA, JENIS, BIRU, ORANYE
+from components import kmetric, peringatan, setup, cara_membaca, footer, gaya, num, persen, TIDAK_ADA, JENIS, BIRU, ORANYE
 
 setup("Rapor Kota Saya", "📍")
 pf, st_w = gold("profil_kabkota_terbaru"), gold("status_data_wilayah")
@@ -21,14 +21,14 @@ if pd.notna(r.tahun_tidak_ada_di_data) and str(r.tahun_tidak_ada_di_data):
     st.caption(f"Tahun yang {TIDAK_ADA}: {str(r.tahun_tidak_ada_di_data).replace(';', ', ')}")
 
 k = st.columns(4)
-k[0].metric("Timbulan harian", f"{num(r.jml_timbulan_harian, 1)} ton" if pd.notna(r.jml_timbulan_harian) else TIDAK_ADA)
-k[1].metric("Terkelola", persen(r.persen_kelola))
-k[2].metric("Daur ulang", persen(r.persen_recycling_rate))
-k[3].metric("Peringkat di provinsi",
+kmetric(k[0], "Timbulan harian", f"{num(r.jml_timbulan_harian, 1)} ton" if pd.notna(r.jml_timbulan_harian) else TIDAK_ADA)
+kmetric(k[1], "Terkelola", persen(r.persen_kelola))
+kmetric(k[2], "Daur ulang", persen(r.persen_recycling_rate))
+kmetric(k[3], "Peringkat di provinsi",
             f"{num(r.peringkat_prov_persen_kelola, 0)} dari {num(r.n_provinsi, 0)}"
             if pd.notna(r.peringkat_prov_persen_kelola) else TIDAK_ADA)
 if pd.notna(r.persen_kelola) and r.persen_kelola == 0:
-    st.warning("Persen terkelola 0 belum tentu nol nyata.")
+    peringatan("Persen terkelola 0 belum tentu nol nyata.")
 if pd.notna(r.peringkat_persen_kelola):
     st.caption(f"Peringkat nasional {num(r.peringkat_persen_kelola, 0)} dari {num(r.n_nasional, 0)} daerah "
                f"(tahun {int(tt)}). Rata-rata berbobot provinsi: {persen(r.prov_kelola_berbobot_pct)} "
